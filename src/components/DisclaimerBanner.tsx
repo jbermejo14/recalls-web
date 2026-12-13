@@ -10,7 +10,11 @@ export default function DisclaimerBanner({ lang }: { lang: Locale }) {
       <Info className="w-5 h-5 text-warning shrink-0 mt-0.5" aria-hidden="true" />
       <div className="text-xs sm:text-sm leading-relaxed">
         <strong className="text-warning font-bold block mb-1">
-          {lang === 'es' ? 'Aviso sobre fiabilidad y volumen de ventas:' : 'Notice on reliability & sales volume:'}
+          {lang === 'es'
+            ? 'Aviso sobre fiabilidad y volumen de ventas:'
+            : lang === 'fr'
+              ? 'Avis sur la fiabilité et le volume des ventes :'
+              : 'Notice on reliability & sales volume:'}
         </strong>
         {dict.disclaimerText}
       </div>

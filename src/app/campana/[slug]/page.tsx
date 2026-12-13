@@ -216,7 +216,12 @@ export default async function CampaignPage({
             </div>
 
             <div className="p-4 rounded-xl bg-[var(--bg-body)] border border-[var(--border-color)] text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed font-sans whitespace-pre-wrap break-words">
-              {recall.danger || (locale === 'es' ? 'No disponible en el registro de Safety Gate.' : 'Not available in the Safety Gate record.')}
+              {recall.danger ||
+                (locale === 'es'
+                  ? 'No disponible en el registro de Safety Gate.'
+                  : locale === 'fr'
+                    ? 'Non disponible dans le registre Safety Gate.'
+                    : 'Not available in the Safety Gate record.')}
             </div>
           </div>
 
@@ -233,7 +238,12 @@ export default async function CampaignPage({
             </div>
 
             <div className="p-4 rounded-xl bg-[var(--bg-body)] border border-[var(--border-color)] text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed font-sans whitespace-pre-wrap break-words">
-              {recall.measures || (locale === 'es' ? 'No constan medidas adicionales.' : 'No additional measures specified.')}
+              {recall.measures ||
+                (locale === 'es'
+                  ? 'No constan medidas adicionales.'
+                  : locale === 'fr'
+                    ? 'Aucune mesure supplémentaire précisée.'
+                    : 'No additional measures specified.')}
             </div>
           </div>
         </div>
@@ -248,7 +258,11 @@ export default async function CampaignPage({
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <h3 className="font-bold text-sm text-[var(--text-primary)]">
-            {locale === 'es' ? 'Garantía legal europea de reparación gratuita' : 'European Legal Guarantee of Free Repair'}
+            {locale === 'es'
+              ? 'Garantía legal europea de reparación gratuita'
+              : locale === 'fr'
+                ? 'Garantie légale européenne de réparation gratuite'
+                : 'European Legal Guarantee of Free Repair'}
           </h3>
         </div>
         <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -264,7 +278,11 @@ export default async function CampaignPage({
         >
           <ArrowLeft className="w-4 h-4" />
           <span>
-            {locale === 'es' ? `Volver a ${recall.brand}` : `Back to ${recall.brand}`}
+            {locale === 'es'
+              ? `Volver a ${recall.brand}`
+              : locale === 'fr'
+                ? `Retour à ${recall.brand}`
+                : `Back to ${recall.brand}`}
           </span>
         </InternalLink>
 

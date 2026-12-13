@@ -4,6 +4,7 @@ const LABELS_RISK_SEPARATOR = ',';
 const LABELS_JOINER = ', ';
 const LABELS_JOINER_Y = ' y ';
 const LABELS_JOINER_E = ' e ';
+const LABELS_JOINER_FR = ' et ';
 const LABELS_JOINER_EN = ' & ';
 // Ante una palabra que empieza por "i" la conjunción española es "e".
 const LABELS_STARTS_WITH_I = /^i/i;
@@ -113,22 +114,106 @@ function labelsLowerFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
-function labelsRiskComponent(component: string): string | null {
-  return LABELS_RISK_COMPONENTS[component.toLowerCase()] ?? null;
+const LABELS_RISK_COMPONENTS_FR: Record<string, string> = {
+  injuries: 'Blessures',
+  fire: 'Incendie',
+  environment: 'Environnement',
+  burns: 'Brûlures',
+  chemical: 'Chimique',
+  'electric shock': 'Choc électrique',
+  security: 'Sécurité',
+  cuts: 'Coupures',
+  asphyxiation: 'Asphyxie',
+  'damage to hearing': 'Troubles auditifs',
+  'health risk / other': 'Risque pour la santé / autre',
+  entrapment: 'Piégeage',
+  suffocation: 'Suffocation',
+  'not type approved and therefore not legal': 'Non homologué (illégal)'
+};
+
+const LABELS_COUNTRIES_FR: Record<string, string> = {
+  Algeria: 'Algérie',
+  Belgium: 'Belgique',
+  Brazil: 'Brésil',
+  Canada: 'Canada',
+  Cyprus: 'Chypre',
+  Czechia: 'Tchéquie',
+  Denmark: 'Danemark',
+  Finland: 'Finlande',
+  France: 'France',
+  Germany: 'Allemagne',
+  Greece: 'Grèce',
+  Hungary: 'Hongrie',
+  Ireland: 'Irlande',
+  Italy: 'Italie',
+  Japan: 'Japon',
+  Lithuania: 'Lituanie',
+  Luxembourg: 'Luxembourg',
+  Malaysia: 'Malaisie',
+  Mexico: 'Mexique',
+  Morocco: 'Maroc',
+  Norway: 'Norvège',
+  Philippines: 'Philippines',
+  Poland: 'Pologne',
+  Romania: 'Roumanie',
+  Slovakia: 'Slovaquie',
+  Slovenia: 'Slovénie',
+  'South Africa': 'Afrique du Sud',
+  Spain: 'Espagne',
+  Sweden: 'Suède',
+  Switzerland: 'Suisse',
+  Taiwan: 'Taïwan',
+  Thailand: 'Thaïlande',
+  'The Netherlands': 'Pays-Bas',
+  Tunisia: 'Tunisie',
+  Türkiye: 'Turquie',
+  'United Kingdom': 'Royaume-Uni',
+  'United Kingdom in respect of Northern Ireland': 'Royaume-Uni (Irlande du Nord)',
+  'United States': 'États-Unis',
+  Unknown: 'Inconnu',
+  'Republic of Korea': 'Corée du Sud',
+  "People's Republic of China": 'Chine'
+};
+
+const LABELS_PRODUCT_RULES_FR: readonly LabelsProductRule[] = [
+  labelsProductRule('passenger cars?\\s*/\\s*van', 'Voiture particulière ou utilitaire'),
+  labelsProductRule('passenger cars?', 'Voiture particulière', 'Voitures particulières'),
+  labelsProductRule('passenger van', 'Fourgon de passagers'),
+  labelsProductRule('camper van', 'Van aménagé'),
+  labelsProductRule('van', 'Utilitaire'),
+  labelsProductRule('motorcycles?', 'Moto', 'Motos'),
+  labelsProductRule('lorry|truck', 'Camion'),
+  labelsProductRule('bus', 'Autobus'),
+  labelsProductRule('pick-?up truck', 'Pick-up'),
+  labelsProductRule('light commercial vehicles?', 'Véhicule utilitaire léger', 'Véhicules utilitaires légers'),
+  labelsProductRule('trailer', 'Remorque'),
+  labelsProductRule('all[- ]terrain vehicles?(?:\\s*\\(ATV\\))?', 'Quad (ATV)', 'Quads (ATV)'),
+  labelsProductRule('vehicle (?:part|component)', 'Pièce de véhicule'),
+  labelsProductRule('motorhome', 'Camping-car'),
+  labelsProductRule('scooter', 'Scooter')
+];
+
+function labelsRiskComponent(component: string, lang: Locale): string | null {
+  const table = lang === 'fr' ? LABELS_RISK_COMPONENTS_FR : LABELS_RISK_COMPONENTS;
+  return table[component.toLowerCase()] ?? null;
 }
 
 function labelsJoinList(items: string[], lang: Locale): string {
   if (items.length < 2) return items.join('');
   const last = items[items.length - 1];
-  const lastJoiner = lang === 'en' ? LABELS_JOINER_EN : LABELS_STARTS_WITH_I.test(last) ? LABELS_JOINER_E : LABELS_JOINER_Y;
+  const lastJoiner =
+    lang === 'en'
+      ? LABELS_JOINER_EN
+      : lang === 'fr'
+        ? LABELS_JOINER_FR
+        : LABELS_STARTS_WITH_I.test(last)
+          ? LABELS_JOINER_E
+          : LABELS_JOINER_Y;
   return `${items.slice(0, -1).join(LABELS_JOINER)}${lastJoiner}${last}`;
 }
 
 /**
  * Traduce un tipo de riesgo de Safety Gate (lista separada por comas) al idioma indicado.
- * En español une los componentes con ", " y " y " (" e " ante una palabra que empieza por "i")
- * y deja solo la primera letra en mayúscula; un componente desconocido se conserva tal cual.
- * En inglés conserva los componentes y los une con ", " y " & " antes del último ("Burns, Fire & Injuries").
  */
 export function riskLabel(risk: string, lang: Locale): string {
   const trimmed = (risk || '').trim();
@@ -138,11 +223,14 @@ export function riskLabel(risk: string, lang: Locale): string {
     .map(part => part.trim())
     .filter(Boolean);
   if (lang === 'en') return labelsJoinList(components, lang);
-  return labelsJoinList(components.map(labelsTranslateRiskComponent), lang);
+  return labelsJoinList(
+    components.map((component, index) => labelsTranslateRiskComponent(component, index, lang)),
+    lang
+  );
 }
 
-function labelsTranslateRiskComponent(component: string, index: number): string {
-  const translated = labelsRiskComponent(component);
+function labelsTranslateRiskComponent(component: string, index: number, lang: Locale): string {
+  const translated = labelsRiskComponent(component, lang);
   if (translated === null) return component;
   return index === 0 ? translated : labelsLowerFirst(translated);
 }
@@ -154,20 +242,18 @@ function labelsTranslateRiskComponent(component: string, index: number): string 
 export function countryLabel(country: string, lang: Locale): string {
   const trimmed = (country || '').trim();
   if (lang === 'en') return trimmed;
-  return LABELS_COUNTRIES[trimmed] ?? trimmed;
+  const table = lang === 'fr' ? LABELS_COUNTRIES_FR : LABELS_COUNTRIES;
+  return table[trimmed] ?? trimmed;
 }
 
 /**
- * Traduce solo el tipo de vehículo con el que empieza el texto de producto
- * (sin distinguir mayúsculas y aceptando plural); el resto del texto se conserva.
- * Solo traduce si tras el tipo hay fin de texto, un separador o una referencia (con dígito o en
- * mayúsculas): "Motorcycle helmet" o "Truck tyre" no son vehículos y quedan igual.
- * En inglés devuelve el valor recortado.
+ * Traduce solo el tipo de vehículo con el que empieza el texto de producto.
  */
 export function productLabel(product: string, lang: Locale): string {
   const trimmed = (product || '').trim();
   if (lang === 'en') return trimmed;
-  for (const rule of LABELS_PRODUCT_RULES) {
+  const rules = lang === 'fr' ? LABELS_PRODUCT_RULES_FR : LABELS_PRODUCT_RULES;
+  for (const rule of rules) {
     const match = rule.pattern.exec(trimmed);
     if (!match) continue;
     const rest = trimmed.slice(match[0].length);

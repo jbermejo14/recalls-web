@@ -25,7 +25,7 @@ import type { SafetyGateRecall } from '../src/types/safety-gate';
 
 const SEO_TEST_ORIGIN = 'https://ododex.com';
 const SEO_TEST_TITLE_SUFFIX = ` | ${SITE_NAME}`;
-const SEO_TEST_OPEN_GRAPH_LOCALE: Record<Locale, string> = { es: 'es_ES', en: 'en_GB' };
+const SEO_TEST_OPEN_GRAPH_LOCALE: Record<Locale, string> = { es: 'es_ES', en: 'en_GB', fr: 'fr_FR' };
 const SEO_TEST_WORST_LENGTH = 200;
 const SEO_TEST_MAX_REPORTED = 10;
 const SEO_TEST_LONG_BRAND = 'Carthago Reisemobilbau Gmbh, Dometic Scandinavia Ab, Fendt-caravan Gmbh, Knaus Tabbert Gmbh';

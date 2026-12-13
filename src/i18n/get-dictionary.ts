@@ -1,10 +1,12 @@
 import type { Locale } from './config';
 import es from './dictionaries/es.json';
 import en from './dictionaries/en.json';
+import fr from './dictionaries/fr.json';
 
 const dictionaries: Record<Locale, typeof es> = {
   es,
-  en
+  en,
+  fr
 };
 
 export function getDictionary(locale: Locale): typeof es {

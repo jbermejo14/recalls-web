@@ -12,6 +12,11 @@ const NOT_FOUND_TEXTS: Record<Locale, { title: string; message: string; home: st
     title: 'Page not found',
     message: 'The brand, model or campaign you are looking for does not exist or has been reclassified in Safety Gate data.',
     home: 'Home'
+  },
+  fr: {
+    title: 'Page introuvable',
+    message: "La marque, le modèle ou la campagne que vous recherchez n'existe pas ou a été reclassé dans les données Safety Gate.",
+    home: 'Accueil'
   }
 };
 

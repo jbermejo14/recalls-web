@@ -1,10 +1,10 @@
 /** Nombre de la marca de la red de webs. */
 export const SITE_NAME = 'Ododex';
 
-export type Locale = 'es' | 'en';
+export type Locale = 'es' | 'en' | 'fr';
 
 /** Idiomas admitidos, en el orden en que aparecen en hreflang. */
-export const LOCALES: readonly Locale[] = ['es', 'en'];
+export const LOCALES: readonly Locale[] = ['es', 'en', 'fr'];
 
 /** Idioma por defecto y destino de x-default. */
 export const DEFAULT_LOCALE: Locale = 'es';
@@ -12,13 +12,15 @@ export const DEFAULT_LOCALE: Locale = 'es';
 /** Rutas base públicas por idioma. Sin barra final. */
 export const BASE_PATHS: Record<Locale, string> = {
   es: '/es/llamadas-revision',
-  en: '/en/recalls'
+  en: '/en/recalls',
+  fr: '/fr/rappels'
 };
 
 /** Nombre de la sección en la cabecera, por idioma. */
 export const SECTION_NAMES: Record<Locale, string> = {
   es: 'Llamadas a revisión',
-  en: 'Vehicle recalls'
+  en: 'Vehicle recalls',
+  fr: 'Rappels constructeurs'
 };
 
 const DEFAULT_SITE_URL = 'http://localhost:3050';
@@ -69,9 +71,9 @@ export function assetPath(path: string): string {
   return `${getBasePath()}${siteRoutePart(path)}`;
 }
 
-/** Ruta pública (sin origen) de la misma página en el otro idioma: BASE_PATHS[otro] + path. */
-export function otherLocalePath(path: string): string {
-  const other = LOCALES.find(locale => locale !== getLocale()) as Locale;
+/** Ruta pública (sin origen) de la misma página en otro idioma: BASE_PATHS[destino] + path. */
+export function otherLocalePath(path: string, targetLocale?: Locale): string {
+  const other = targetLocale ?? (LOCALES.find(locale => locale !== getLocale()) as Locale);
   return `${BASE_PATHS[other]}${siteRoutePart(path)}`;
 }
 

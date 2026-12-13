@@ -8,7 +8,7 @@ export const OG_IMAGE_HEIGHT = 630;
 
 // Open Graph y Twitter no aplican la plantilla de título del layout: el nombre se añade aquí.
 const SITE_SUFFIX = ` | ${SITE_NAME}`;
-const OPEN_GRAPH_LOCALES = { es: 'es_ES', en: 'en_GB' } as const;
+const OPEN_GRAPH_LOCALES = { es: 'es_ES', en: 'en_GB', fr: 'fr_FR' } as const;
 
 /** Metadatos de una página: canonical, hreflang, Open Graph y Twitter, en el idioma de la compilación. */
 export function buildPageMetadata({

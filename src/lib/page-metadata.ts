@@ -50,10 +50,16 @@ export function campaignPageMetadata(slug: string): Metadata {
   const recall = getRecallBySlug(slug);
   if (!recall) return {};
   const locale = getLocale();
-  return buildPageMetadata({
-    path: `/campana/${slug}`,
-    title: seoCampaignTitle(recall, locale),
-    description: seoCampaignDescription(recall, locale),
-    ogType: 'article'
-  });
+  return {
+    ...buildPageMetadata({
+      path: `/campana/${slug}`,
+      title: seoCampaignTitle(recall, locale),
+      description: seoCampaignDescription(recall, locale),
+      ogType: 'article'
+    }),
+    robots: {
+      index: false,
+      follow: true
+    }
+  };
 }

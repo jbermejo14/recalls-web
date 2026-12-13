@@ -5,7 +5,8 @@ import { LOCALES, otherLocalePath, type Locale } from '../lib/site';
 
 const LANGUAGE_LABELS: Record<Locale, { flag: string; code: string; title: string }> = {
   es: { flag: '🇪🇸', code: 'ES', title: 'Español' },
-  en: { flag: '🇬🇧', code: 'EN', title: 'English' }
+  en: { flag: '🇬🇧', code: 'EN', title: 'English' },
+  fr: { flag: '🇫🇷', code: 'FR', title: 'Français' }
 };
 
 const ITEM_BASE = 'px-2.5 py-1 rounded-full transition-all';
@@ -33,7 +34,7 @@ export default function LanguageSwitcher({ currentLocale }: { currentLocale: Loc
           );
         }
         return (
-          <a key={locale} href={otherLocalePath(pathname)} hrefLang={locale} className={`${ITEM_BASE} ${ITEM_INACTIVE}`} title={label.title}>
+          <a key={locale} href={otherLocalePath(pathname, locale)} hrefLang={locale} className={`${ITEM_BASE} ${ITEM_INACTIVE}`} title={label.title}>
             {content}
           </a>
         );

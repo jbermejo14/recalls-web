@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack --port 3050",
-    "build": "npm run build:es && npm run build:en",
+    "build": "npm run build:es && npm run build:en && npm run build:fr",
     "build:es": "node scripts/build-locale.mjs es",
     "build:en": "node scripts/build-locale.mjs en",
+    "build:fr": "node scripts/build-locale.mjs fr",
     "import": "tsx scripts/import-safety-gate.ts",
     "test": "tsx --test tests/*.test.ts tests/*.test.tsx"
   },

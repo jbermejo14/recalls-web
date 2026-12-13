@@ -1,8 +1,8 @@
-// Compila la web en un idioma: node scripts/build-locale.mjs <es|en>.
+// Compila la web en un idioma: node scripts/build-locale.mjs <es|en|fr>.
 // Existe porque `VAR=valor comando` no funciona en cmd de Windows.
 import { spawnSync } from 'node:child_process';
 
-const SUPPORTED_LOCALES = ['es', 'en'];
+const SUPPORTED_LOCALES = ['es', 'en', 'fr'];
 const EXIT_USAGE = 2;
 
 const locale = process.argv[2];

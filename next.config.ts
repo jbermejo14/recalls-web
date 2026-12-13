@@ -6,6 +6,7 @@ import type { NextConfig } from "next";
 const BASE_PATHS: Record<string, string> = {
   es: "/es/llamadas-revision",
   en: "/en/recalls",
+  fr: "/fr/rappels",
 };
 
 function resolveLocale(): string {

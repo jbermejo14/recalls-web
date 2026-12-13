@@ -52,6 +52,10 @@ export default function HomePage() {
               <>
                 Consultor de <span className="text-accent">Llamadas a Revisión</span> y Alertas de Vehículos
               </>
+            ) : locale === 'fr' ? (
+              <>
+                Annuaire des <span className="text-accent">Rappels Constructeurs</span> et Alertes Véhicules
+              </>
             ) : (
               <>
                 European Vehicle <span className="text-accent">Recall & Safety</span> Gate Alerts Directory
@@ -62,7 +66,9 @@ export default function HomePage() {
           <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl mx-auto leading-relaxed">
             {dict.siteTagline}. {locale === 'es'
               ? 'Consulta las alertas publicadas por las autoridades de consumo de la Unión Europea para turismos, motocicletas, furgonetas y vehículos comerciales.'
-              : 'Search alerts published by European Union consumer safety authorities for passenger cars, motorcycles, vans, and commercial vehicles.'}
+              : locale === 'fr'
+                ? "Consultez les alertes publiées par les autorités européennes pour les voitures particulières, motos, utilitaires et véhicules commerciaux."
+                : 'Search alerts published by European Union consumer safety authorities for passenger cars, motorcycles, vans, and commercial vehicles.'}
           </p>
 
           {/* Quick Metrics Cards */}
@@ -99,7 +105,7 @@ export default function HomePage() {
                 2005 - 2026
               </div>
               <div className="text-xs font-semibold text-[var(--text-muted)] mt-1">
-                {locale === 'es' ? 'Histórico de alertas' : 'Alert archive'}
+                {locale === 'es' ? 'Histórico de alertas' : locale === 'fr' ? "Historique d'alertes" : 'Alert archive'}
               </div>
             </div>
           </div>
@@ -116,7 +122,7 @@ export default function HomePage() {
               <span>{dict.home.searchHeader}</span>
             </h2>
             <span className="text-xs text-[var(--text-muted)]">
-              {locale === 'es' ? 'Búsqueda en tiempo real' : 'Real-time search'}
+              {locale === 'es' ? 'Búsqueda en tiempo real' : locale === 'fr' ? 'Recherche en temps réel' : 'Real-time search'}
             </span>
           </div>
 
@@ -183,7 +189,9 @@ export default function HomePage() {
               <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1">
                 {locale === 'es'
                   ? 'Últimas notificaciones notificadas a través de la red europea Safety Gate.'
-                  : 'Latest notifications reported through the European Safety Gate network.'}
+                  : locale === 'fr'
+                    ? 'Dernières notifications publiées via le réseau européen Safety Gate.'
+                    : 'Latest notifications reported through the European Safety Gate network.'}
               </p>
             </div>
           </div>
@@ -252,7 +260,9 @@ export default function HomePage() {
           <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
             {locale === 'es'
               ? 'Safety Gate es el sistema de alerta rápida de la Comisión Europea para productos peligrosos no alimentarios. Si su vehículo está afectado por una llamada a revisión por motivos de seguridad, el fabricante está obligado por ley a realizar las reparaciones o sustituciones de componentes de forma gratuita en su red de concesionarios autorizados.'
-              : 'Safety Gate is the European Commission rapid alert system for dangerous non-food products. If your vehicle is affected by a safety recall, the manufacturer is legally required to carry out all necessary repairs or component replacements free of charge at their authorized service centers.'}
+              : locale === 'fr'
+                ? "Safety Gate est le système d'alerte rapide de la Commission européenne pour les produits dangereux non alimentaires. Si votre véhicule est concerné par un rappel de sécurité, le constructeur est légalement tenu d'effectuer gratuitement les réparations ou remplacements nécessaires dans son réseau agréé."
+                : 'Safety Gate is the European Commission rapid alert system for dangerous non-food products. If your vehicle is affected by a safety recall, the manufacturer is legally required to carry out all necessary repairs or component replacements free of charge at their authorized service centers.'}
           </p>
 
           <div className="pt-2 flex flex-wrap items-center gap-4 text-xs font-semibold">
@@ -268,7 +278,9 @@ export default function HomePage() {
             <span className="text-[var(--text-muted)]">|</span>
             <span className="text-[var(--text-muted)]">
               {formatText(dict.lastImportDate, {
-                date: new Date(dataset.importedAt).toLocaleDateString(locale === 'es' ? 'es-ES' : 'en-US')
+                date: new Date(dataset.importedAt).toLocaleDateString(
+                  locale === 'es' ? 'es-ES' : locale === 'fr' ? 'fr-FR' : 'en-US'
+                )
               })}
             </span>
           </div>

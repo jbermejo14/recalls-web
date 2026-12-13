@@ -126,7 +126,9 @@ export default async function BrandPage({
           <p className="text-xs text-[var(--text-muted)]">
             {locale === 'es'
               ? 'Distribución de alertas según la categoría de riesgo notificada por las autoridades europeas.'
-              : 'Distribution of recall alerts by danger classification reported by European authorities.'}
+              : locale === 'fr'
+                ? 'Répartition des alertes selon la catégorie de risque notifiée par les autorités européennes.'
+                : 'Distribution of recall alerts by danger classification reported by European authorities.'}
           </p>
 
           <div className="space-y-3 pt-2">
@@ -165,7 +167,9 @@ export default async function BrandPage({
           <p className="text-xs text-[var(--text-muted)]">
             {locale === 'es'
               ? 'Número de campañas publicadas en el sistema europeo Safety Gate por año.'
-              : 'Number of recall campaigns published on European Safety Gate per year.'}
+              : locale === 'fr'
+                ? 'Nombre de campagnes publiées sur le système européen Safety Gate par année.'
+                : 'Number of recall campaigns published on European Safety Gate per year.'}
           </p>
 
           <div className="max-h-72 overflow-y-auto space-y-2 pr-2">

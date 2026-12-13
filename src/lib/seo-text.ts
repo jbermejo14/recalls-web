@@ -125,15 +125,21 @@ function seoFirstFit(attempts: Array<() => string[]>, brand: string): string {
 
 /** Título (sin « | Ododex») de la página de una marca. */
 export function seoBrandTitle(brand: string, locale: Locale): string {
-  const build = (name: string): string[] =>
-    locale === 'es' ? [`Llamadas a revisión de ${name}`, `Revisiones de ${name}`, `${name}: revisiones`] : [`${name} Recall Campaigns`, `${name} Recalls`];
+  const build = (name: string): string[] => {
+    if (locale === 'es') return [`Llamadas a revisión de ${name}`, `Revisiones de ${name}`, `${name}: revisiones`];
+    if (locale === 'fr') return [`Rappels constructeur ${name}`, `Rappels ${name}`, `${name} : rappels`];
+    return [`${name} Recall Campaigns`, `${name} Recalls`];
+  };
   return seoFirstFit([() => build(seoClean(brand)), () => build(seoShortenName(brand, SEO_SHORT_BRAND_MAX))], brand);
 }
 
 /** Título (sin « | Ododex») de la página de un modelo. */
 export function seoModelTitle(brand: string, model: string, locale: Locale): string {
-  const build = (name: string): string[] =>
-    locale === 'es' ? [`Llamadas a revisión de ${name}`, `Revisiones de ${name}`, `${name}: revisiones`] : [`${name} Recall Campaigns`, `${name} Recalls`];
+  const build = (name: string): string[] => {
+    if (locale === 'es') return [`Llamadas a revisión de ${name}`, `Revisiones de ${name}`, `${name}: revisiones`];
+    if (locale === 'fr') return [`Rappels ${name}`, `Rappels sécurité ${name}`, `${name} : rappels`];
+    return [`${name} Recall Campaigns`, `${name} Recalls`];
+  };
   const shortBrand = seoShortenName(brand, SEO_SHORT_BRAND_MAX);
   const tightBrand = seoShortenName(brand, SEO_TIGHT_BRAND_MAX);
   return seoFirstFit(
@@ -152,8 +158,8 @@ function seoCampaignModels(brand: string, models: string[]): string {
 }
 
 function seoCampaignCandidates(recall: SafetyGateRecall, brand: string, models: string[], locale: Locale): string[] {
-  const full = locale === 'es' ? 'Campaña Safety Gate' : 'Safety Gate Recall';
-  const lastResort = locale === 'es' ? 'Campaña' : 'Recall';
+  const full = locale === 'es' ? 'Campaña Safety Gate' : locale === 'fr' ? 'Rappel Safety Gate' : 'Safety Gate Recall';
+  const lastResort = locale === 'es' ? 'Campaña' : locale === 'fr' ? 'Rappel' : 'Recall';
   const prefixes = [full, 'Safety Gate', lastResort].map(prefix => `${prefix} ${recall.caseNumber}: `);
   const withModels = models.length > 0 ? [seoBrandAndModel(brand, seoCampaignModels(brand, models))] : [];
   const withFirstModel = models.length > 1 ? [seoBrandAndModel(brand, models[0])] : [];
@@ -207,12 +213,14 @@ function seoFirstDescription(attempts: Array<() => string | null>): string {
 
 const SEO_FILLERS: Record<Locale, string[]> = {
   es: [' Datos de Safety Gate, el sistema de alerta de la UE.', ' Consulta el historial completo.', ' Datos de Safety Gate (UE).'],
-  en: [' Data from Safety Gate, the EU alert system.', ' Browse the full history.', ' Data from Safety Gate (EU).']
+  en: [' Data from Safety Gate, the EU alert system.', ' Browse the full history.', ' Data from Safety Gate (EU).'],
+  fr: [" Données Safety Gate, le système d'alerte de l'UE.", " Consultez l'historique complet.", ' Données Safety Gate (UE).']
 };
 
 const SEO_CAMPAIGN_FILLERS: Record<Locale, string[]> = {
   es: [' Medidas adoptadas e información técnica de la UE.', ' Datos de Safety Gate (UE).', ' Consulta el peligro y las medidas.', ' Llamada a revisión notificada por los Estados miembros.'],
-  en: [' Measures adopted and technical information from the EU.', ' Data from Safety Gate (EU).', ' Safety Gate.', ' Recall notified by the EU member states.']
+  en: [' Measures adopted and technical information from the EU.', ' Data from Safety Gate (EU).', ' Safety Gate.', ' Recall notified by the EU member states.'],
+  fr: [" Mesures adoptées et informations techniques de l'UE.", ' Données Safety Gate (UE).', ' Consultez le danger et les mesures.', ' Rappel notifié par les États membres.']
 };
 
 function seoCountText(count: number, one: string, many: string): string {
@@ -220,27 +228,44 @@ function seoCountText(count: number, one: string, many: string): string {
 }
 
 function seoCampaignsText(count: number, locale: Locale): string {
-  return locale === 'es' ? seoCountText(count, 'campaña', 'campañas') : seoCountText(count, 'recall campaign', 'recall campaigns');
+  if (locale === 'es') return seoCountText(count, 'campaña', 'campañas');
+  if (locale === 'fr') return seoCountText(count, 'campagne de rappel', 'campagnes de rappel');
+  return seoCountText(count, 'recall campaign', 'recall campaigns');
 }
 
 /** Descripción (120-160) de la página de una marca. */
 export function seoBrandDescription(brand: string, campaigns: number, models: number, locale: Locale): string {
   const campaignsText = seoCampaignsText(campaigns, locale);
-  const modelsText = locale === 'es' ? seoCountText(models, 'modelo', 'modelos') : seoCountText(models, 'model', 'models');
-  const build = (name: string): string[] =>
+  const modelsText =
     locale === 'es'
-      ? [
-          `Consulta ${campaignsText} de llamada a revisión de ${name} en Safety Gate (UE), con ${modelsText}, riesgos, fechas y medidas adoptadas.`,
-          `Consulta ${campaignsText} de llamada a revisión de ${name} en Safety Gate (UE): riesgos, fechas y medidas.`,
-          `${name}: ${campaignsText} de llamada a revisión en Safety Gate (UE). Modelos, riesgos, fechas y medidas.`,
-          `${name}: ${campaignsText} en Safety Gate.`
-        ]
-      : [
-          `Browse ${campaignsText} for ${name} in the EU Safety Gate system, covering ${modelsText}, safety risks, dates and the measures adopted.`,
-          `Browse ${campaignsText} for ${name} in the EU Safety Gate system: risks, dates and measures.`,
-          `${name}: ${campaignsText} in the EU Safety Gate system. Models, risks, dates and measures.`,
-          `${name}: ${campaignsText} in Safety Gate.`
-        ];
+      ? seoCountText(models, 'modelo', 'modelos')
+      : locale === 'fr'
+        ? seoCountText(models, 'modèle', 'modèles')
+        : seoCountText(models, 'model', 'models');
+  const build = (name: string): string[] => {
+    if (locale === 'es') {
+      return [
+        `Consulta ${campaignsText} de llamada a revisión de ${name} en Safety Gate (UE), con ${modelsText}, riesgos, fechas y medidas adoptadas.`,
+        `Consulta ${campaignsText} de llamada a revisión de ${name} en Safety Gate (UE): riesgos, fechas y medidas.`,
+        `${name}: ${campaignsText} de llamada a revisión en Safety Gate (UE). Modelos, riesgos, fechas y medidas.`,
+        `${name}: ${campaignsText} en Safety Gate.`
+      ];
+    }
+    if (locale === 'fr') {
+      return [
+        `Consultez ${campaignsText} pour ${name} sur Safety Gate (UE) : ${modelsText}, risques de sécurité, dates et mesures adoptées.`,
+        `Consultez ${campaignsText} pour ${name} sur Safety Gate (UE) : risques, dates et mesures adoptées.`,
+        `${name} : ${campaignsText} sur Safety Gate (UE). Modèles, risques, dates et mesures.`,
+        `${name} : ${campaignsText} sur Safety Gate.`
+      ];
+    }
+    return [
+      `Browse ${campaignsText} for ${name} in the EU Safety Gate system, covering ${modelsText}, safety risks, dates and the measures adopted.`,
+      `Browse ${campaignsText} for ${name} in the EU Safety Gate system: risks, dates and measures.`,
+      `${name}: ${campaignsText} in the EU Safety Gate system. Models, risks, dates and measures.`,
+      `${name}: ${campaignsText} in Safety Gate.`
+    ];
+  };
   return seoFirstDescription([
     () => seoFitDescription(build(seoClean(brand)), SEO_FILLERS[locale]),
     () => seoFitDescription(build(seoShortenName(brand, SEO_SHORT_DESCRIPTION_NAME_MAX)), SEO_FILLERS[locale])
@@ -253,20 +278,30 @@ export function seoModelDescription(brand: string, model: string, campaigns: num
   // Sin años (datos sin fecha de publicación) se omite el fragmento entero, no solo el valor.
   const yearsList = years === '' ? '' : `, ${years}`;
   const yearsParens = years === '' ? '' : ` (${years})`;
-  const build = (name: string): string[] =>
-    locale === 'es'
-      ? [
-          `Historial de alertas de seguridad de ${name}: ${campaignsText} de llamada a revisión en Safety Gate (UE)${yearsList}, con riesgos y medidas.`,
-          `${name}: ${campaignsText} de llamada a revisión en Safety Gate (UE)${yearsList}. Riesgos, fechas y medidas adoptadas.`,
-          `${name}: ${campaignsText} de llamada a revisión en Safety Gate (UE)${yearsParens}.`,
-          `${name}: ${campaignsText} en Safety Gate.`
-        ]
-      : [
-          `Safety recall history for the ${name}: ${campaignsText} in the EU Safety Gate system${yearsList}, with the risks and measures involved.`,
-          `${name}: ${campaignsText} in the EU Safety Gate system${yearsList}. Risks, dates and measures adopted.`,
-          `${name}: ${campaignsText} in the EU Safety Gate system${yearsParens}.`,
-          `${name}: ${campaignsText} in Safety Gate.`
-        ];
+  const build = (name: string): string[] => {
+    if (locale === 'es') {
+      return [
+        `Historial de alertas de seguridad de ${name}: ${campaignsText} de llamada a revisión en Safety Gate (UE)${yearsList}, con riesgos y medidas.`,
+        `${name}: ${campaignsText} de llamada a revisión en Safety Gate (UE)${yearsList}. Riesgos, fechas y medidas adoptadas.`,
+        `${name}: ${campaignsText} de llamada a revisión en Safety Gate (UE)${yearsParens}.`,
+        `${name}: ${campaignsText} en Safety Gate.`
+      ];
+    }
+    if (locale === 'fr') {
+      return [
+        `Historique des alertes de sécurité pour ${name} : ${campaignsText} sur Safety Gate (UE)${yearsList}, avec risques et mesures.`,
+        `${name} : ${campaignsText} sur Safety Gate (UE)${yearsList}. Risques, dates et mesures adoptées.`,
+        `${name} : ${campaignsText} sur Safety Gate (UE)${yearsParens}.`,
+        `${name} : ${campaignsText} sur Safety Gate.`
+      ];
+    }
+    return [
+      `Safety recall history for the ${name}: ${campaignsText} in the EU Safety Gate system${yearsList}, with the risks and measures involved.`,
+      `${name}: ${campaignsText} in the EU Safety Gate system${yearsList}. Risks, dates and measures adopted.`,
+      `${name}: ${campaignsText} in the EU Safety Gate system${yearsParens}.`,
+      `${name}: ${campaignsText} in Safety Gate.`
+    ];
+  };
   const shortName = seoBrandAndModel(
     seoShortenName(brand, SEO_SHORT_BRAND_MAX),
     seoShortenName(model, SEO_SHORT_DESCRIPTION_NAME_MAX - SEO_SHORT_BRAND_MAX)

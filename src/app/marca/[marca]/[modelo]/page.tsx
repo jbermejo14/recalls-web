@@ -231,7 +231,9 @@ export default async function ModelPage({
             <span>
               {locale === 'es'
                 ? `Otros modelos de ${brand.brand} con avisos Safety Gate`
-                : `Other ${brand.brand} models with Safety Gate recalls`}
+                : locale === 'fr'
+                  ? `Autres modèles ${brand.brand} avec alertes Safety Gate`
+                  : `Other ${brand.brand} models with Safety Gate recalls`}
             </span>
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-2">
@@ -245,7 +247,7 @@ export default async function ModelPage({
                   {m.name}
                 </div>
                 <div className="text-xs text-[var(--text-muted)] mt-1">
-                  {m.recallsCount} {locale === 'es' ? 'campañas' : 'recalls'}
+                  {m.recallsCount} {locale === 'es' ? 'campañas' : locale === 'fr' ? 'rappels' : 'recalls'}
                 </div>
               </InternalLink>
             ))}
@@ -259,7 +261,9 @@ export default async function ModelPage({
                 <span>
                   {locale === 'es'
                     ? `Ver todos los ${siblingModels.length + 1} modelos de ${brand.brand}`
-                    : `View all ${siblingModels.length + 1} ${brand.brand} models`}
+                    : locale === 'fr'
+                      ? `Voir les ${siblingModels.length + 1} modèles ${brand.brand}`
+                      : `View all ${siblingModels.length + 1} ${brand.brand} models`}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </InternalLink>
@@ -272,35 +276,57 @@ export default async function ModelPage({
       <section className="bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-2xl p-6 space-y-3">
         <div className="flex items-center gap-2 text-xs font-bold text-accent uppercase tracking-wider">
           <ShieldCheck className="w-4 h-4" />
-          <span>{locale === 'es' ? 'Red Ododex · Trámites y Guías del Vehículo' : 'Ododex Network · Vehicle Tools & Guides'}</span>
+          <span>
+            {locale === 'es'
+              ? 'Red Ododex · Trámites y Guías del Vehículo'
+              : locale === 'fr'
+                ? 'Réseau Ododex · Outils & Démarches Auto'
+                : 'Ododex Network · Vehicle Tools & Guides'}
+          </span>
         </div>
         <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)]">
           {locale === 'es'
             ? `¿Vas a comprar un ${brand.brand} ${model.name} de segunda mano?`
-            : `Buying a used ${brand.brand} ${model.name}?`}
+            : locale === 'fr'
+              ? `Vous envisagez d'acheter une ${brand.brand} ${model.name} d'occasion ?`
+              : `Buying a used ${brand.brand} ${model.name}?`}
         </h3>
         <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
           {locale === 'es'
             ? `Además de revisar las llamadas a revisión oficiales del sistema Safety Gate, comprueba el Impuesto de Transmisiones Patrimoniales (ITP) de tu comunidad autónoma y las tablas oficiales de Hacienda.`
-            : `Along with Safety Gate recall checks, calculate transfer taxes and official valuation tables before closing the purchase.`}
+            : locale === 'fr'
+              ? `En plus de vérifier les rappels officiels sur Safety Gate, estimez le coût de votre carte grise et vérifiez l'échéance du contrôle technique avant d'acheter.`
+              : `Along with Safety Gate recall checks, calculate transfer taxes and official valuation tables before closing the purchase.`}
         </p>
         <div className="flex flex-wrap gap-3 pt-2">
           <a
-            href="https://ododex.com/es/impuestos"
+            href={locale === 'fr' ? 'https://ododex.com/fr/carte-grise' : 'https://ododex.com/es/impuestos'}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent text-white font-semibold text-xs hover:opacity-90 transition-opacity"
           >
-            <span>{locale === 'es' ? 'Calculadora ITP Coche Usado' : 'Car Transfer Tax Calculator'}</span>
+            <span>
+              {locale === 'es'
+                ? 'Calculadora ITP Coche Usado'
+                : locale === 'fr'
+                  ? 'Simulateur Carte Grise'
+                  : 'Car Transfer Tax Calculator'}
+            </span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
           <a
-            href="https://ododex.com/es/gasolineras"
+            href={locale === 'fr' ? 'https://ododex.com/fr/controle-technique' : 'https://ododex.com/es/gasolineras'}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-primary)] font-semibold text-xs hover:border-accent transition-colors"
           >
-            <span>{locale === 'es' ? 'Gasolineras Baratas España' : 'Fuel Prices Spain'}</span>
+            <span>
+              {locale === 'es'
+                ? 'Gasolineras Baratas España'
+                : locale === 'fr'
+                  ? 'Tarifs Contrôle Technique'
+                  : 'Fuel Prices Spain'}
+            </span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
@@ -314,7 +340,11 @@ export default async function ModelPage({
         >
           <ArrowLeft className="w-4 h-4" />
           <span>
-            {locale === 'es' ? `Ver todos los modelos de ${brand.brand}` : `View all ${brand.brand} models`}
+            {locale === 'es'
+              ? `Ver todos los modelos de ${brand.brand}`
+              : locale === 'fr'
+                ? `Voir tous les modèles ${brand.brand}`
+                : `View all ${brand.brand} models`}
           </span>
         </InternalLink>
       </div>

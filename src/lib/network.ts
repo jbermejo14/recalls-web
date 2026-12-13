@@ -69,10 +69,11 @@ export function getNetworkSections(ownRoute: string = BASE_PATHS.es, filePath?: 
 }
 
 /**
- * Secciones para el pie de esta compilación: solo en la española, porque las webs de la red están en español.
+ * Secciones para el pie de esta compilación: en español y francés (las compilaciones con red propia).
  * En la compilación inglesa (RECALLS_LANG=en) devuelve null y no se pinta nada.
  */
 export function getFooterNetworkSections(filePath?: string): NetworkSection[] | null {
-  if (getLocale() !== 'es') return null;
-  return getNetworkSections(BASE_PATHS.es, filePath);
+  const locale = getLocale();
+  if (locale === 'en') return null;
+  return getNetworkSections(BASE_PATHS[locale], filePath);
 }

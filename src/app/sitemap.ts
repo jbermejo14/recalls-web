@@ -7,7 +7,6 @@ export const dynamic = 'force-static';
 const HOME_PRIORITY = 1.0;
 const BRAND_PRIORITY = 0.8;
 const MODEL_PRIORITY = 0.7;
-const RECALL_PRIORITY = 0.6;
 
 function sitemapEntry(
   path: string,
@@ -42,12 +41,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
         sitemapEntry(`${brandPath}/${model.slug}`, sitemapDateOrFallback(model.lastRecallDate, importedAt), 'monthly', MODEL_PRIORITY)
       );
     }
-  }
-
-  for (const recall of dataset.recalls) {
-    entries.push(
-      sitemapEntry(`/campana/${recall.slug}`, sitemapDateOrFallback(recall.publicationDate, importedAt), 'yearly', RECALL_PRIORITY)
-    );
   }
 
   return entries;
