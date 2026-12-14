@@ -153,3 +153,48 @@ Bloques manuales de AdSense según la sección 8 de `../ododex-sitio/ARCHITECTUR
 - Esta web solo recibe el pie (no hay enlaces por marca): `src/components/Footer.tsx` (parámetro `networkSections`, que pasa `src/app/layout.tsx` desde `getFooterNetworkSections()`) pinta « Otras webs de Ododex » con las secciones sin la propia, con `<a href>` tal cual (son de otra sección: sin `next/link` ni `assetPath`). Sin red no se pinta.
 - Solo en la compilación española: con `RECALLS_LANG=en` `getFooterNetworkSections()` devuelve `null`, porque las webs de la red están en español. El rótulo del bloque no está en los diccionarios por ese motivo.
 - Pruebas: `tests/network.test.tsx`.
+
+## 7. Índice reducido (2026-12-14)
+
+### 7.1 Motivo
+
+Los sitemaps de las tres compilaciones (`/es/llamadas-revision`, `/en/recalls`, `/fr/rappels`) sumaban 15 279 URLs. Las fichas de modelo repiten en los tres idiomas la misma descripción de Safety Gate en inglés, y 3 397 de los 4 440 modelos tienen una sola campaña (a menudo de hace más de 10 años). Es contenido escaso y duplicado en un dominio nuevo. Se dejan en el índice solo las páginas con contenido suficiente; el resto se sigue generando (los usuarios llegan por enlaces internos) con `noindex, follow` y fuera del sitemap.
+
+### 7.2 Reglas
+
+| Página | `es` y `fr` | `en` |
+|---|---|---|
+| Portada `/` | indexable | indexable |
+| Marca `/marca/{marca}` | indexable si `brand.totalRecalls >= 3` | igual |
+| Modelo `/marca/{marca}/{modelo}` | nunca indexable | indexable si `model.recallsCount >= 3` |
+| Campaña `/campana/{slug}` | sin cambios (ya `noindex`) | sin cambios |
+
+### 7.3 Módulo `src/lib/indexing.ts`
+
+Puro, sin E/S. Depende solo del tipo `Locale` de `src/lib/site.ts`.
+
+```ts
+/** Campañas mínimas para que la página de una marca sea indexable. */
+export const MIN_RECALLS_FOR_INDEXED_BRAND = 3;
+/** Campañas mínimas para que la página de un modelo sea indexable (solo en inglés). */
+export const MIN_RECALLS_FOR_INDEXED_MODEL = 3;
+/** Único idioma en el que se indexan fichas de modelo: el texto de Safety Gate está en inglés. */
+export const MODEL_INDEXED_LOCALE: Locale = 'en';
+
+export function isBrandIndexable(totalRecalls: number): boolean;
+export function isModelIndexable(recallsCount: number, locale: Locale): boolean;
+```
+
+### 7.4 Integración
+
+- `brandPageMetadata` y `modelPageMetadata` (`src/lib/page-metadata.ts`) añaden `robots: { index: false, follow: true }` cuando la página no es indexable, como ya hace `campaignPageMetadata`. Las indexables no llevan `robots` (comportamiento actual).
+- `src/app/sitemap.ts` omite las marcas y los modelos no indexables. Las entradas de modelo (solo existen en `en`) no llevan `alternates`, porque sus equivalentes en `es` y `fr` son `noindex`. Las de portada y marca conservan `alternates`.
+- Ninguna página deja de generarse y ningún enlace interno cambia.
+
+### 7.5 Criterios de aceptación
+
+- `tests/indexing.test.ts`: límites exactos (2 → false, 3 → true) para marca y modelo; modelo con 10 campañas en `es` y `fr` → false, en `en` → true.
+- `tests/seo-metadata.test.ts` (o uno nuevo): metadatos de una marca con menos de 3 campañas llevan `robots.index === false` y `follow === true`; una marca con 3 o más no lleva `robots`. Lo mismo para un modelo en `en` y en `es`.
+- Prueba del sitemap con `RECALLS_LANG` `es` y `en`: no contiene marcas ni modelos no indexables; en `es` no contiene ninguna URL de modelo; en `en` las entradas de modelo no tienen `alternates`.
+- Las tres pruebas de `tests/site.test.ts` que aún suponen que `fr` no es un idioma válido (escritas antes de añadir `/fr/rappels`) se actualizan a `es`, `en` y `fr`.
+- `npm test` pasa entero y `npm run build` con `RECALLS_LANG=en` termina sin errores.
