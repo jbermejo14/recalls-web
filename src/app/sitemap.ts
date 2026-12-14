@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
+import { isBrandIndexable, isModelIndexable } from '../lib/indexing';
 import { getSafetyGateDataset } from '../lib/safety-gate-service';
-import { absoluteUrl, alternateUrls } from '../lib/site';
+import { absoluteUrl, alternateUrls, getLocale } from '../lib/site';
 
 export const dynamic = 'force-static';
 
@@ -12,15 +13,11 @@ function sitemapEntry(
   path: string,
   lastModified: Date,
   changeFrequency: 'weekly' | 'monthly' | 'yearly',
-  priority: number
+  priority: number,
+  withAlternates: boolean = true
 ): MetadataRoute.Sitemap[number] {
-  return {
-    url: absoluteUrl(path),
-    lastModified,
-    changeFrequency,
-    priority,
-    alternates: { languages: alternateUrls(path) }
-  };
+  const entry = { url: absoluteUrl(path), lastModified, changeFrequency, priority };
+  return withAlternates ? { ...entry, alternates: { languages: alternateUrls(path) } } : entry;
 }
 
 function sitemapDateOrFallback(date: string | undefined, fallback: Date): Date {
@@ -31,14 +28,24 @@ function sitemapDateOrFallback(date: string | undefined, fallback: Date): Date {
 export default function sitemap(): MetadataRoute.Sitemap {
   const dataset = getSafetyGateDataset();
   const importedAt = new Date(dataset.importedAt);
+  const locale = getLocale();
   const entries: MetadataRoute.Sitemap = [sitemapEntry('/', importedAt, 'weekly', HOME_PRIORITY)];
 
   for (const brand of dataset.brands) {
+    if (!isBrandIndexable(brand.totalRecalls)) continue;
     const brandPath = `/marca/${brand.brandSlug}`;
     entries.push(sitemapEntry(brandPath, sitemapDateOrFallback(brand.lastRecallDate, importedAt), 'monthly', BRAND_PRIORITY));
     for (const model of brand.models) {
+      if (!isModelIndexable(model.recallsCount, locale)) continue;
+      // Sin alternates: sus equivalentes en los otros idiomas son noindex.
       entries.push(
-        sitemapEntry(`${brandPath}/${model.slug}`, sitemapDateOrFallback(model.lastRecallDate, importedAt), 'monthly', MODEL_PRIORITY)
+        sitemapEntry(
+          `${brandPath}/${model.slug}`,
+          sitemapDateOrFallback(model.lastRecallDate, importedAt),
+          'monthly',
+          MODEL_PRIORITY,
+          false
+        )
       );
     }
   }

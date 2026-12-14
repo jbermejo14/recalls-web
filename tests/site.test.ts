@@ -51,11 +51,12 @@ function loadNextConfigError(locale: string): string {
   return '';
 }
 
-test('getLocale: por defecto es, acepta es y en, y rechaza otros valores diciendo cuáles se admiten', () => {
+test('getLocale: por defecto es, acepta es, en y fr, y rechaza otros valores diciendo cuáles se admiten', () => {
   withEnv('RECALLS_LANG', undefined, () => assert.equal(getLocale(), 'es'));
   withEnv('RECALLS_LANG', 'es', () => assert.equal(getLocale(), 'es'));
   withEnv('RECALLS_LANG', 'en', () => assert.equal(getLocale(), 'en'));
-  withEnv('RECALLS_LANG', 'fr', () => assert.throws(() => getLocale(), /RECALLS_LANG="fr".*es, en/));
+  withEnv('RECALLS_LANG', 'fr', () => assert.equal(getLocale(), 'fr'));
+  withEnv('RECALLS_LANG', 'de', () => assert.throws(() => getLocale(), /RECALLS_LANG="de".*es, en, fr/));
 });
 
 test('getBasePath sigue al idioma de la compilación', () => {
@@ -99,12 +100,13 @@ test('otherLocalePath devuelve la misma página bajo el otro idioma', () => {
   withEnv('RECALLS_LANG', 'en', () => assert.equal(otherLocalePath('/marca/seat'), '/es/llamadas-revision/marca/seat'));
 });
 
-test('alternateUrls: es, en y x-default (= es) con URLs absolutas', () => {
+test('alternateUrls: es, en, fr y x-default (= es) con URLs absolutas', () => {
   withEnv('NEXT_PUBLIC_SITE_URL', SITE_ORIGIN, () => {
     withEnv('RECALLS_LANG', 'en', () => {
       assert.deepEqual(alternateUrls('/campana/x'), {
         es: `${SITE_ORIGIN}/es/llamadas-revision/campana/x`,
         en: `${SITE_ORIGIN}/en/recalls/campana/x`,
+        fr: `${SITE_ORIGIN}/fr/rappels/campana/x`,
         'x-default': `${SITE_ORIGIN}/es/llamadas-revision/campana/x`
       });
     });
@@ -124,7 +126,7 @@ test('isHtmlOnlyRoute: solo campaña y modelo', () => {
 });
 
 test('next.config.ts: basePath, distDir, export estático y RECALLS_LANG por idioma', () => {
-  for (const locale of ['es', 'en'] as const) {
+  for (const locale of ['es', 'en', 'fr'] as const) {
     const config = loadNextConfig(locale);
     assert.equal(config.basePath, BASE_PATHS[locale]);
     assert.equal(config.distDir, `out-${locale}`);
@@ -136,5 +138,5 @@ test('next.config.ts: basePath, distDir, export estático y RECALLS_LANG por idi
 
 test('next.config.ts usa es por defecto y falla con un idioma no válido', () => {
   assert.equal(loadNextConfig(undefined).basePath, BASE_PATHS.es);
-  assert.match(loadNextConfigError('fr'), /RECALLS_LANG="fr".*es, en/);
+  assert.match(loadNextConfigError('de'), /RECALLS_LANG="de".*es, en, fr/);
 });
